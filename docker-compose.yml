@@ -1,0 +1,302 @@
+# ArtemisTower Docker Compose Configuration
+# 
+# Usage:
+#   Development:  docker-compose up -d
+#   Production:   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Services:
+#   - orchestrator: Main service orchestrator
+#   - gateway: Security gateway for request validation
+#   - agent: LLM agent runtime
+#   - telegram: Telegram bridge (optional)
+#   - discord: Discord bridge (optional)
+#   - whatsapp: WhatsApp bridge (optional)
+#   - redis: Message queue and caching
+#   - postgres: Persistent storage (optional)
+
+version: "3.8"
+
+services:
+  # ===========================================
+  # Core Services
+  # ===========================================
+  
+  orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: orchestrator
+    image: artemis-tower/orchestrator:latest
+    container_name: artemis-orchestrator
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - ARTEMIS_DATA_DIR=/app/data
+      - ARTEMIS_LOG_DIR=/app/logs
+      - REDIS_URL=redis://redis:6379
+      - BUS_SOCKET_PATH=/app/ipc/artemis.sock
+      # LLM Configuration
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+    volumes:
+      - artemis-data:/app/data
+      - artemis-logs:/app/logs
+      - artemis-ipc:/app/ipc
+    depends_on:
+      - redis
+    networks:
+      - artemis-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: gateway
+    image: artemis-tower/gateway:latest
+    container_name: artemis-gateway
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - ARTEMIS_DATA_DIR=/app/data
+      - ARTEMIS_LOG_DIR=/app/logs
+      - REDIS_URL=redis://redis:6379
+      - BUS_SOCKET_PATH=/app/ipc/artemis.sock
+      # Rate limiting
+      - RATE_LIMIT_WINDOW_MS=${RATE_LIMIT_WINDOW_MS:-60000}
+      - RATE_LIMIT_MAX_REQUESTS=${RATE_LIMIT_MAX_REQUESTS:-30}
+      # Content scanning
+      - CONTENT_SCAN_ENABLED=${CONTENT_SCAN_ENABLED:-true}
+      - CONTENT_SCAN_THRESHOLD=${CONTENT_SCAN_THRESHOLD:-0.8}
+      # PII stripping
+      - PII_STRIP_ENABLED=${PII_STRIP_ENABLED:-true}
+      - PII_BLOCK_ON_DETECT=${PII_BLOCK_ON_DETECT:-false}
+    volumes:
+      - artemis-data:/app/data
+      - artemis-logs:/app/logs
+      - artemis-ipc:/app/ipc
+    depends_on:
+      - redis
+    networks:
+      - artemis-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: agent
+    image: artemis-tower/agent:latest
+    container_name: artemis-agent
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - ARTEMIS_DATA_DIR=/app/data
+      - ARTEMIS_LOG_DIR=/app/logs
+      - REDIS_URL=redis://redis:6379
+      - BUS_SOCKET_PATH=/app/ipc/artemis.sock
+      # LLM Configuration
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY:-}
+      - ANTIGRAVITY_API_KEY=${ANTIGRAVITY_API_KEY:-}
+      # Default LLM provider
+      - DEFAULT_LLM_PROVIDER=${DEFAULT_LLM_PROVIDER:-anthropic}
+      - DEFAULT_LLM_MODEL=${DEFAULT_LLM_MODEL:-claude-sonnet-4-20250514}
+      # Agent settings
+      - AGENT_MAX_TURNS=${AGENT_MAX_TURNS:-10}
+      - AGENT_PLANNING_ENABLED=${AGENT_PLANNING_ENABLED:-true}
+      # Web search
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-}
+      - BRAVE_API_KEY=${BRAVE_API_KEY:-}
+      - SERPAPI_API_KEY=${SERPAPI_API_KEY:-}
+    volumes:
+      - artemis-data:/app/data
+      - artemis-logs:/app/logs
+      - artemis-ipc:/app/ipc
+    depends_on:
+      - redis
+      - gateway
+    networks:
+      - artemis-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ===========================================
+  # Message Bridges (Optional)
+  # ===========================================
+
+  telegram:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: bridge-telegram
+    image: artemis-tower/bridge-telegram:latest
+    container_name: artemis-telegram
+    restart: unless-stopped
+    profiles:
+      - bridges
+      - telegram
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - ARTEMIS_DATA_DIR=/app/data
+      - ARTEMIS_LOG_DIR=/app/logs
+      - BUS_SOCKET_PATH=/app/ipc/artemis.sock
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:?Telegram bot token required}
+      - TELEGRAM_ALLOWED_USERS=${TELEGRAM_ALLOWED_USERS:-}
+    volumes:
+      - artemis-data:/app/data
+      - artemis-logs:/app/logs
+      - artemis-ipc:/app/ipc
+    depends_on:
+      - orchestrator
+    networks:
+      - artemis-network
+
+  discord:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: bridge-discord
+    image: artemis-tower/bridge-discord:latest
+    container_name: artemis-discord
+    restart: unless-stopped
+    profiles:
+      - bridges
+      - discord
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - ARTEMIS_DATA_DIR=/app/data
+      - ARTEMIS_LOG_DIR=/app/logs
+      - BUS_SOCKET_PATH=/app/ipc/artemis.sock
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN:?Discord bot token required}
+      - DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID:-}
+      - DISCORD_GUILD_ID=${DISCORD_GUILD_ID:-}
+    volumes:
+      - artemis-data:/app/data
+      - artemis-logs:/app/logs
+      - artemis-ipc:/app/ipc
+    depends_on:
+      - orchestrator
+    networks:
+      - artemis-network
+
+  whatsapp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: bridge-whatsapp
+    image: artemis-tower/bridge-whatsapp:latest
+    container_name: artemis-whatsapp
+    restart: unless-stopped
+    profiles:
+      - bridges
+      - whatsapp
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - ARTEMIS_DATA_DIR=/app/data
+      - ARTEMIS_LOG_DIR=/app/logs
+      - BUS_SOCKET_PATH=/app/ipc/artemis.sock
+      - WHATSAPP_SESSION_DIR=/app/data/whatsapp
+    volumes:
+      - artemis-data:/app/data
+      - artemis-logs:/app/logs
+      - artemis-ipc:/app/ipc
+    depends_on:
+      - orchestrator
+    networks:
+      - artemis-network
+
+  # ===========================================
+  # Infrastructure
+  # ===========================================
+
+  redis:
+    image: redis:7-alpine
+    container_name: artemis-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    networks:
+      - artemis-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Optional: PostgreSQL for persistent storage
+  postgres:
+    image: postgres:16-alpine
+    container_name: artemis-postgres
+    restart: unless-stopped
+    profiles:
+      - database
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-artemis}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Postgres password required}
+      - POSTGRES_DB=${POSTGRES_DB:-artemis}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - artemis-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-artemis}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# ===========================================
+# Networks
+# ===========================================
+networks:
+  artemis-network:
+    driver: bridge
+    name: artemis-network
+
+# ===========================================
+# Volumes
+# ===========================================
+volumes:
+  artemis-data:
+    name: artemis-data
+  artemis-logs:
+    name: artemis-logs
+  artemis-ipc:
+    name: artemis-ipc
+  redis-data:
+    name: artemis-redis-data
+  postgres-data:
+    name: artemis-postgres-data

@@ -1,0 +1,23 @@
+{
+  "name": "@artemis/tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "test:e2e": "bun test e2e"
+  },
+  "dependencies": {
+    "@artemis/core": "workspace:*",
+    "@artemis/gateway": "workspace:*",
+    "@artemis/orchestrator": "workspace:*",
+    "@artemis/agent": "workspace:*",
+    "@artemis/memory": "workspace:*",
+    "@artemis/sandbox": "workspace:*",
+    "@artemis/bus": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.1.14",
+    "typescript": "^5.7.2"
+  }
+}

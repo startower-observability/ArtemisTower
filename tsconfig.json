@@ -1,0 +1,62 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext"],
+    "types": ["bun"],
+
+    "strict": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "strictPropertyInitialization": true,
+    "noImplicitAny": true,
+    "noImplicitThis": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+
+    "skipLibCheck": true,
+    "noEmit": true,
+
+    "baseUrl": ".",
+    "paths": {
+      "@artemis/core": ["./packages/core/src"],
+      "@artemis/core/*": ["./packages/core/src/*"],
+      "@artemis/vault": ["./packages/vault/src"],
+      "@artemis/vault/*": ["./packages/vault/src/*"],
+      "@artemis/event-store": ["./packages/event-store/src"],
+      "@artemis/event-store/*": ["./packages/event-store/src/*"],
+      "@artemis/bus": ["./packages/bus/src"],
+      "@artemis/bus/*": ["./packages/bus/src/*"],
+      "@artemis/auth": ["./packages/auth/src"],
+      "@artemis/auth/*": ["./packages/auth/src/*"],
+      "@artemis/memory": ["./packages/memory/src"],
+      "@artemis/memory/*": ["./packages/memory/src/*"],
+      "@artemis/sandbox": ["./packages/sandbox/src"],
+      "@artemis/sandbox/*": ["./packages/sandbox/src/*"]
+    }
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "services/*/src/**/*.ts",
+    "bridges/*/src/**/*.ts",
+    "cli/src/**/*.ts"
+  ],
+  "exclude": ["node_modules", "**/node_modules", "**/dist"]
+}

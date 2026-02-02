@@ -1,0 +1,51 @@
+# ArtemisTower Docker Ignore
+
+# Dependencies
+node_modules
+**/node_modules
+
+# Build artifacts
+dist
+**/dist
+*.tsbuildinfo
+
+# Development files
+.git
+.gitignore
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Documentation (optional in container)
+*.md
+!README.md
+docs
+
+# Tests
+**/*.test.ts
+**/*.spec.ts
+**/__tests__
+coverage
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Other projects in repo
+openclaw
+
+# Temporary files
+tmp
+temp
+*.tmp

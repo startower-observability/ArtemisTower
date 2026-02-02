@@ -1,0 +1,186 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "ArtemisTower",
+  "theme": "mint",
+  "logo": {
+    "light": "/assets/artemis-logo.svg",
+    "dark": "/assets/artemis-logo.svg"
+  },
+  "favicon": "/assets/artemis-logo.svg",
+  "colors": {
+    "primary": "#6366F1"
+  },
+  "topbarLinks": [
+    {
+      "name": "GitHub",
+      "url": "https://github.com/startower-observability/ArtemisTower"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/architecture",
+      "destination": "/concepts/architecture"
+    },
+    {
+      "source": "/memory",
+      "destination": "/concepts/memory"
+    },
+    {
+      "source": "/security",
+      "destination": "/concepts/security"
+    },
+    {
+      "source": "/whatsapp",
+      "destination": "/channels/whatsapp"
+    },
+    {
+      "source": "/discord",
+      "destination": "/channels/discord"
+    },
+    {
+      "source": "/telegram",
+      "destination": "/channels/telegram"
+    },
+    {
+      "source": "/docker",
+      "destination": "/install/docker"
+    },
+    {
+      "source": "/bun",
+      "destination": "/install/bun"
+    },
+    {
+      "source": "/sandbox",
+      "destination": "/tools/sandbox"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/tools/mcp"
+    },
+    {
+      "source": "/skills",
+      "destination": "/tools/skills"
+    },
+    {
+      "source": "/openai",
+      "destination": "/providers/openai"
+    },
+    {
+      "source": "/anthropic",
+      "destination": "/providers/anthropic"
+    },
+    {
+      "source": "/google",
+      "destination": "/providers/google"
+    },
+    {
+      "source": "/antigravity",
+      "destination": "/providers/antigravity"
+    }
+  ],
+  "navigation": {
+    "groups": [
+      {
+        "group": "Start Here",
+        "pages": ["index", "start/getting-started", "start/quickstart", "start/project-structure"]
+      },
+      {
+        "group": "Help",
+        "pages": ["help/index", "help/troubleshooting", "help/faq"]
+      },
+      {
+        "group": "Install & Updates",
+        "pages": [
+          "install/index",
+          "install/prerequisites",
+          "install/bun",
+          "install/docker",
+          "install/updating"
+        ]
+      },
+      {
+        "group": "CLI",
+        "pages": [
+          "cli/index",
+          "cli/init",
+          "cli/start",
+          "cli/stop",
+          "cli/status",
+          "cli/chat",
+          "cli/models",
+          "cli/auth",
+          "cli/config",
+          "cli/logs",
+          "cli/whatsapp",
+          "cli/discord",
+          "cli/telegram"
+        ]
+      },
+      {
+        "group": "Core Concepts",
+        "pages": [
+          "concepts/architecture",
+          "concepts/tiers",
+          "concepts/memory",
+          "concepts/agent-loop",
+          "concepts/multi-agent",
+          "concepts/security"
+        ]
+      },
+      {
+        "group": "Gateway & Ops",
+        "pages": [
+          "gateway/index",
+          "gateway/endpoints",
+          "gateway/policies",
+          "gateway/pii-stripping",
+          "gateway/rate-limiting"
+        ]
+      },
+      {
+        "group": "Channels",
+        "pages": [
+          "channels/index",
+          "channels/nmf",
+          "channels/whatsapp",
+          "channels/discord",
+          "channels/telegram"
+        ]
+      },
+      {
+        "group": "Providers",
+        "pages": [
+          "providers/index",
+          "providers/models",
+          "providers/openai",
+          "providers/anthropic",
+          "providers/google",
+          "providers/antigravity"
+        ]
+      },
+      {
+        "group": "Tools & Skills",
+        "pages": [
+          "tools/index",
+          "tools/registry",
+          "tools/built-in",
+          "tools/skills",
+          "tools/mcp",
+          "tools/sandbox"
+        ]
+      },
+      {
+        "group": "Nodes & Media",
+        "pages": ["nodes/index", "nodes/audio"]
+      },
+      {
+        "group": "Platforms",
+        "pages": ["platforms/index", "platforms/windows", "platforms/linux", "platforms/docker"]
+      },
+      {
+        "group": "Reference",
+        "pages": ["reference/index", "reference/packages", "reference/api"]
+      }
+    ]
+  }
+}

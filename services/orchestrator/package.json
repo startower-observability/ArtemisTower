@@ -1,0 +1,32 @@
+{
+  "name": "@artemis/orchestrator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "build": "bun build src/index.ts --outdir dist --target bun",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@artemis/core": "workspace:*",
+    "@artemis/bus": "workspace:*",
+    "@artemis/event-store": "workspace:*",
+    "@artemis/memory": "workspace:*",
+    "@artemis/vault": "workspace:*",
+    "@artemis/agent": "workspace:*",
+    "@artemis/gateway": "workspace:*",
+    "pino": "^9.5.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.1.14",
+    "typescript": "^5.7.2"
+  }
+}
